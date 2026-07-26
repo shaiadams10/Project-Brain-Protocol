@@ -1,0 +1,23 @@
+# Codebase Map
+
+> Auto-maintained by agents. Run `brain check` to verify freshness.
+
+## File Manifest
+
+| File | Purpose | Last Updated |
+|------|---------|-------------- |
+{{#each files}}
+| `{{this.path}}` | {{this.purpose}} | {{this.date}} |
+{{/each}}
+
+## Architecture Overview
+
+{{#if architectureOverview}}
+{{architectureOverview}}
+{{/if}}
+
+*Describe how the main components connect and interact.*
+
+## Graphify
+
+Status: Not activated. Run `brain graphify` when project complexity grows.

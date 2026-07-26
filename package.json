@@ -1,0 +1,42 @@
+{
+  "name": "project-brain-protocol",
+  "version": "1.0.0",
+  "description": "Lightweight, cross-agent second-brain protocol for vibe-coded projects. Automatically maintained by AI coding agents.",
+  "main": "src/index.js",
+  "bin": {
+    "brain": "./bin/brain.js"
+  },
+  "scripts": {
+    "test": "node test/run.js"
+  },
+  "keywords": [
+    "brain",
+    "protocol",
+    "ai",
+    "coding",
+    "agent",
+    "context",
+    "memory",
+    "vibe-coding",
+    "second-brain",
+    "documentation",
+    "codebase-map"
+  ],
+  "author": "",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "templates/",
+    "skill/",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": ""
+  }
+}

@@ -1,0 +1,29 @@
+# Project Context
+
+## Current State
+{{projectName}} — {{projectDescription}}
+
+Project initialized with Project Brain Protocol.
+
+## Recent Changes
+<!-- Newest first. Max 10 entries. Oldest auto-compress to History Summary. -->
+
+### {{initDate}} — Project Initialized
+- Set up Project Brain Protocol
+- Created brain files: AGENTS.md, docs/context.md, docs/map.md
+- Tech stack: {{techStack}}
+
+## History Summary
+<!-- Compressed summaries of older changes go here -->
+
+*No history yet — project just initialized.*
+
+## Next Steps
+<!-- What should be worked on next? -->
+
+*Define initial project goals and begin implementation.*
+
+## Known Issues
+<!-- Active bugs, tech debt, or blockers -->
+
+*None yet.*
