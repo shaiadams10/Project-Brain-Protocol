@@ -1,161 +1,286 @@
+<div align="center">
+
+<img src="https://raw.githubusercontent.com/shaiadams10/Project-Brain-Protocol/main/docs/assets/project-brain-hero.png" alt="A shared project brain connecting several AI coding workspaces through three living context files" width="100%" />
+
 # 🧠 Project Brain Protocol
 
-> Lightweight, cross-agent second-brain protocol for vibe-coded projects.  
-> Automatically maintained by AI coding agents. No file goes stale.
+**A lightweight, agent-agnostic memory layer for software projects.**
 
-[![npm version](https://img.shields.io/npm/v/project-brain-protocol)](https://www.npmjs.com/package/project-brain-protocol)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+Keep the right context available when you move between Codex, Claude Code, Cursor,
+Copilot, Windsurf, Aider, Antigravity, and other coding agents.
+
+[![Release](https://img.shields.io/badge/release-v1.0-7c3aed?style=flat-square)](https://github.com/shaiadams10/Project-Brain-Protocol/releases/tag/v1.0)
+[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D18-22c55e?style=flat-square&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![Runtime dependencies](https://img.shields.io/badge/runtime_dependencies-0-06b6d4?style=flat-square)](./package.json)
+[![License: MIT](https://img.shields.io/badge/license-MIT-64748b?style=flat-square)](./LICENSE)
+
+[Quick start](#quick-start) ·
+[How it works](#how-it-works) ·
+[CLI reference](#cli-reference) ·
+[Agent support](#agent-support) ·
+[Skill and npm package](#skill-and-npm-package)
+
+</div>
 
 ---
 
-## Why?
+## Why this exists
 
-When you **vibe code** and jump between AI agents (Cursor, Claude Code, Copilot, Antigravity, Codex...), context gets lost. Each new session starts blind. Docs go stale. Nobody remembers what changed last time.
+AI coding agents are useful, but each new session can begin without the decisions,
+architecture, open issues, and recent changes that shaped the project. Switching tools
+usually makes that context loss worse.
 
-**Project Brain Protocol** solves this with:
-- **3 lightweight files** that keep full project context (~500-1500 tokens)
-- **A CLI enforcer** (`brain check`) that prevents files from going stale
-- **Cross-agent compatibility** — works with 8+ AI coding tools
-- **Zero manual maintenance** — agents auto-update the brain as they work
+Project Brain Protocol gives every agent the same small, version-controlled source of
+truth:
 
-## Quick Start
+- `AGENTS.md` defines the working protocol and project conventions.
+- `docs/context.md` records the current focus, next steps, and a rolling change history.
+- `docs/map.md` explains what each important file does.
+- `brain check` detects drift before an agent declares work complete.
+
+The result is durable project memory without a database, hosted service, background
+daemon, or large context dump.
+
+## Quick start
+
+### Requirements
+
+- Node.js 18 or newer
+- npm (included with Node.js)
+
+### Install the public GitHub release
+
+Install the CLI globally, pinned to v1.0:
 
 ```bash
-# Install globally
-npm install -g project-brain-protocol
+npm install --global github:shaiadams10/Project-Brain-Protocol#v1.0
+brain --version
+```
 
-# Initialize in any project
+Or run it once without a permanent global install:
+
+```bash
+npx github:shaiadams10/Project-Brain-Protocol#v1.0 init
+```
+
+### Initialize a project
+
+```bash
 cd your-project
 brain init
+```
 
-# Check brain health after making changes
+`brain init` scans the project, asks a short set of setup questions, and creates the
+three brain files. For CI, automation, or default answers, use:
+
+```bash
+brain init --yes
+```
+
+After making changes:
+
+```bash
 brain check
-
-# See brain dashboard
 brain status
 ```
 
-## How It Works
+## How it works
 
-### The 3 Brain Files
+### The three brain files
 
-```
+```text
 your-project/
-├── AGENTS.md           ← Protocol rules + project identity (read by all agents)
+├── AGENTS.md          # Shared rules, commands, identity, and conventions
+└── docs/
+    ├── context.md     # Current focus, next steps, issues, and recent changes
+    └── map.md         # File manifest and high-level architecture
+```
+
+| File | Responsibility | Typical size |
+| --- | --- | ---: |
+| `AGENTS.md` | Tells agents what to read, run, and update | ~200–500 tokens |
+| `docs/context.md` | Keeps a rolling window of current project state | ~300–800 tokens |
+| `docs/map.md` | Maps files to concise purpose descriptions | ~200–500 tokens |
+
+The intended session-start footprint is roughly **500–1,500 tokens**, depending on the
+project.
+
+### The lifecycle
+
+```mermaid
+flowchart LR
+    A["1 · Pre-flight<br/>Read context + map"] --> B["2 · Work<br/>Build, fix, or refactor"]
+    B --> C["3 · Post-flight<br/>Run brain check"]
+    C -->|Healthy| D["4 · Complete<br/>Context is current"]
+    C -->|Drift found| E["Update context.md<br/>and map.md"]
+    E --> C
+```
+
+The protocol is deliberately simple:
+
+1. **Pre-flight:** the agent reads `docs/context.md` and `docs/map.md`.
+2. **Work:** the agent makes the requested project changes.
+3. **Post-flight:** the agent runs `brain check`.
+4. **Checkpoint:** the agent updates the map and rolling context when needed.
+
+### Anti-staleness checks
+
+`brain check` validates the protocol files against the current project. It reports:
+
+- missing brain files;
+- project files that are absent from `docs/map.md`;
+- map entries whose files no longer exist;
+- context freshness and rolling-window health;
+- project complexity signals that may justify a deeper Graphify map.
+
+A healthy check exits with code `0`. A stale or incomplete brain exits with code `1`,
+which makes the command suitable for scripts and CI.
+
+## CLI reference
+
+| Command | What it does |
+| --- | --- |
+| `brain init` | Interactively initialize the protocol in the current project |
+| `brain init --yes` | Initialize non-interactively with detected/default values |
+| `brain check` | Validate brain health and return exit code `0` or `1` |
+| `brain sync` | Print the exact map entries that should be added or removed |
+| `brain status` | Show brain files, sizes, agent configs, and recent changes |
+| `brain add-agent --list` | List supported agent integrations |
+| `brain add-agent <name>` | Generate the selected agent’s instruction file |
+| `brain graphify` | Run the optional Graphify integration when available |
+| `brain graphify --refresh` | Regenerate existing Graphify output |
+| `brain help` | Show CLI help |
+| `brain version` | Show the installed version |
+
+> `brain sync` is intentionally advisory: it prints a proposed Markdown diff so an
+> agent or maintainer can review purpose descriptions before editing `docs/map.md`.
+
+## Agent support
+
+| Agent | Generated or reused config | Setup |
+| --- | --- | --- |
+| Google Antigravity / Gemini CLI | `AGENTS.md` | Included by `brain init` |
+| OpenAI Codex | `AGENTS.md` | Included by `brain init` |
+| Hermes | `AGENTS.md` | Included by `brain init` |
+| Anthropic Claude Code | `CLAUDE.md` | `brain add-agent claude-code` |
+| Cursor | `.cursorrules` | `brain add-agent cursor` |
+| Windsurf | `.windsurfrules` | `brain add-agent windsurf` |
+| GitHub Copilot | `.github/copilot-instructions.md` | `brain add-agent copilot` |
+| Aider | `CONVENTIONS.md` | `brain add-agent aider` |
+
+Run `brain add-agent --list` at any time to see the names accepted by the installed
+version.
+
+## Graphify integration
+
+For larger codebases, the optional `brain graphify` command can call
+[Graphify](https://github.com/stacklok/graphify) to create a deeper local knowledge
+graph. When Graphify output is present, Project Brain Protocol links it from
+`docs/map.md`.
+
+Graphify is not a runtime dependency of this package. The CLI checks for it and prints
+installation guidance only when you request the integration.
+
+Generated output is kept in `graphify-out/`, which should normally remain untracked.
+
+## Skill and npm package
+
+This repository contains two related deliverables:
+
+1. **The `brain` CLI**, defined by `package.json`.
+2. **The portable agent skill**, stored in [`skill/SKILL.md`](./skill/SKILL.md).
+
+The skill describes the pre-flight, post-flight, checkpoint, and map-maintenance rules
+so a compatible agent can apply the protocol automatically.
+
+### Install the skill for Antigravity
+
+From a local clone:
+
+```bash
+mkdir -p ~/.gemini/config/skills/project-brain-protocol
+cp skill/SKILL.md ~/.gemini/config/skills/project-brain-protocol/SKILL.md
+```
+
+For other skill-capable agents, use `skill/SKILL.md` as the portable instruction
+source and copy it to that agent’s documented local skill directory.
+
+### npm registry status
+
+The package metadata is ready for npm, and `npm pack` includes the CLI, templates,
+portable skill, protocol guides, README, and license. The package is **not currently
+published on the public npm registry**, so use the GitHub installation commands above.
+
+Maintainers can inspect the publishable contents without publishing:
+
+```bash
+npm pack --dry-run
+```
+
+Useful local/global package-management commands:
+
+```bash
+npm list --global project-brain-protocol
+npm install --global github:shaiadams10/Project-Brain-Protocol#v1.0
+npm uninstall --global project-brain-protocol
+```
+
+## Project structure
+
+```text
+Project-Brain-Protocol/
+├── bin/                  # Executable `brain` CLI entry point
+├── src/
+│   ├── commands/         # init, check, sync, status, add-agent, graphify
+│   └── utils/            # detection, scanning, parsing, and templates
+├── templates/            # Brain files and agent-specific rule templates
+├── skill/                # Portable agent skill instructions
 ├── docs/
-│   ├── context.md      ← Living state: recent changes, next steps, known issues
-│   └── map.md          ← File manifest: what every file does + last updated
+│   ├── PROTOCOL.md       # Protocol specification
+│   └── AGENTS-GUIDE.md   # Agent integration guide
+├── test/                 # Dependency-free CLI release smoke test
+├── package.json
+└── LICENSE
 ```
 
-| File | Purpose | Token Cost |
-|------|---------|-----------|
-| `AGENTS.md` | Protocol rules, build commands, conventions | ~200-500 tokens |
-| `docs/context.md` | Rolling window of recent changes (max 10) | ~300-800 tokens |
-| `docs/map.md` | File manifest with purpose + timestamp | ~200-500 tokens |
+The core CLI uses only Node.js built-in modules and has zero runtime dependencies.
 
-**Total: ~500-1500 tokens per session start.** Compare to Cline Memory Bank's 5-15k tokens.
+## Security and privacy
 
-### The Protocol Flow
+Core commands inspect and write files locally. They do not upload project contents or
+require API keys. Before committing brain files from a private project to a public
+repository, review `docs/context.md` and `docs/map.md`: durable context can still
+contain internal names, paths, decisions, or issue details.
 
-```
-┌─────────────────────────────────────────────┐
-│  1. PRE-FLIGHT                              │
-│     Agent reads context.md + map.md         │
-│     (~500-1500 tokens, full project context) │
-├─────────────────────────────────────────────┤
-│  2. WORK                                    │
-│     Agent codes, fixes, refactors           │
-├─────────────────────────────────────────────┤
-│  3. POST-FLIGHT                             │
-│     Agent runs `brain check`                │
-│     If stale → updates brain files          │
-│     Task NOT complete until check passes    │
-├─────────────────────────────────────────────┤
-│  4. CHECKPOINT                              │
-│     After feature/fix: add context entry    │
-│     If >10 entries: compress oldest         │
-└─────────────────────────────────────────────┘
-```
+This repository ignores common secret-bearing files such as `.env` and `.env.*`, but
+ignore rules are a guardrail—not a substitute for secret scanning and review.
 
-### Anti-Staleness Enforcement
+## Development
 
-The `brain check` CLI command is the enforcement engine:
+Clone and link the CLI:
 
 ```bash
-$ brain check
-
-🧠 Brain Health Report
-
-  ✅ AGENTS.md — present
-  ❌ docs/map.md — 2 new files not in map (src/utils.ts, src/types.ts)
-  ⚠️  docs/context.md — last updated 3 changes ago
-  💡 Project complexity: 18 (12 cross-imports, 3 tech layers). Consider `brain graphify`.
-
-  ⚠️  BRAIN NEEDS UPDATE — fix the issues above, then run `brain check` again.
+git clone https://github.com/shaiadams10/Project-Brain-Protocol.git
+cd Project-Brain-Protocol
+npm link
+brain help
 ```
 
-AGENTS.md instructs every agent: *"Run `brain check` after ANY change. Do NOT consider your task complete until it passes."*
-
-## CLI Reference
-
-| Command | Description |
-|---------|-------------|
-| `brain init` | Initialize brain protocol (smart scan + MCQ questions) |
-| `brain check` | Check brain health, detect stale files (exit code 0/1) |
-| `brain sync` | Show detailed diff of what needs updating |
-| `brain status` | Dashboard: files, sizes, agent configs, recent changes |
-| `brain add-agent <name>` | Add config for a specific AI coding agent |
-| `brain add-agent --list` | List all supported agents |
-| `brain graphify` | Integrate Graphify knowledge graph |
-| `brain help` | Show help |
-| `brain version` | Show version |
-
-## Cross-Agent Support
-
-Works with all major AI coding tools:
-
-| Agent | Config File | Setup |
-|-------|------------|-------|
-| **Antigravity** | `AGENTS.md` | Default — no extra setup |
-| **Codex** | `AGENTS.md` | Default — no extra setup |
-| **Claude Code** | `CLAUDE.md` | `brain add-agent claude-code` |
-| **Cursor** | `.cursorrules` | `brain add-agent cursor` |
-| **Windsurf** | `.windsurfrules` | `brain add-agent windsurf` |
-| **GitHub Copilot** | `.github/copilot-instructions.md` | `brain add-agent copilot` |
-| **Aider** | `CONVENTIONS.md` | `brain add-agent aider` |
-| **Hermes** | `AGENTS.md` | Default — no extra setup |
-
-## Graphify Integration
-
-For larger projects, [Graphify](https://github.com/stacklok/graphify) creates a knowledge graph of your codebase using tree-sitter (zero API calls, all local).
-
-The `brain check` command passively monitors project complexity. When it detects your project has grown complex (cross-file imports, multiple tech layers, deep nesting), it suggests:
-
-```
-💡 Project complexity: moderate. Consider running `brain graphify`.
-```
-
-Run `brain graphify` to generate the knowledge graph. The output links automatically into `docs/map.md`.
-
-## Antigravity Skill
-
-If you use Google Antigravity, install as a skill for auto-loading:
+Quick release checks:
 
 ```bash
-# Copy the skill folder to your Antigravity skills directory
-cp -r skill/ ~/.gemini/config/skills/project-brain-protocol/
+node bin/brain.js help
+node bin/brain.js version
+npm test
+npm pack --dry-run
 ```
 
-The skill auto-activates when it detects `docs/context.md` and `docs/map.md` in a project.
+## Documentation
 
-## Design Philosophy
-
-1. **Lightweight** — 3 files, ~1000 tokens total. No bloat.
-2. **Automatic** — Agents maintain it. You don't.
-3. **Cross-agent** — Works everywhere. Switch tools freely.
-4. **No staleness** — CLI enforcer catches drift immediately.
-5. **Zero dependencies** — Pure Node.js. Nothing to audit.
+- [Protocol specification](./docs/PROTOCOL.md)
+- [Agent integration guide](./docs/AGENTS-GUIDE.md)
+- [Portable skill](./skill/SKILL.md)
 
 ## License
 
-MIT
+Released under the [MIT License](./LICENSE).

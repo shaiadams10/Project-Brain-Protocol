@@ -22,7 +22,7 @@
     "documentation",
     "codebase-map"
   ],
-  "author": "",
+  "author": "shaiadams10",
   "license": "MIT",
   "engines": {
     "node": ">=18.0.0"
@@ -32,11 +32,16 @@
     "src/",
     "templates/",
     "skill/",
+    "docs/*.md",
     "README.md",
     "LICENSE"
   ],
   "repository": {
     "type": "git",
-    "url": ""
+    "url": "git+https://github.com/shaiadams10/Project-Brain-Protocol.git"
+  },
+  "homepage": "https://github.com/shaiadams10/Project-Brain-Protocol#readme",
+  "bugs": {
+    "url": "https://github.com/shaiadams10/Project-Brain-Protocol/issues"
   }
 }
