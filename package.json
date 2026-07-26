@@ -4,7 +4,7 @@
   "description": "Lightweight, cross-agent second-brain protocol for vibe-coded projects. Automatically maintained by AI coding agents.",
   "main": "src/index.js",
   "bin": {
-    "brain": "./bin/brain.js"
+    "brain": "bin/brain.js"
   },
   "scripts": {
     "test": "node test/run.js"
