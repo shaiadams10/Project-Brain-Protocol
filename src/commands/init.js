@@ -418,12 +418,20 @@ function formatTechStack(techStack) {
 function generateAgentsMd(projectName, projectDescription, techStack, packageManager) {
   const pkgRoot = path.resolve(__dirname, '..', '..');
   const templatePath = path.join(pkgRoot, 'templates', 'AGENTS.md.template');
+  let protocolVersion = 'unknown';
+
+  try {
+    protocolVersion = JSON.parse(
+      fs.readFileSync(path.join(pkgRoot, 'package.json'), 'utf8')
+    ).version;
+  } catch (_) { /* use unknown fallback */ }
 
   // If template exists, use it; otherwise use inline template
   try {
     let template = fs.readFileSync(templatePath, 'utf8');
     template = template.replace(/\{\{projectName\}\}/g, projectName);
     template = template.replace(/\{\{projectDescription\}\}/g, projectDescription);
+    template = template.replace(/\{\{protocolVersion\}\}/g, protocolVersion);
     template = template.replace(/\{\{techStack\}\}/g, formatTechStack(techStack));
     template = template.replace(/\{\{packageManager\}\}/g, packageManager);
     // Remove conditional blocks (simple handling)
@@ -437,6 +445,7 @@ function generateAgentsMd(projectName, projectDescription, techStack, packageMan
 
 ---
 
+<!-- project-brain-protocol:start version=${protocolVersion} -->
 ## 🧠 BRAIN PROTOCOL — MANDATORY
 
 > **STOP. READ THIS BEFORE DOING ANYTHING.**
@@ -465,6 +474,11 @@ When creating, deleting, or renaming ANY file:
 - Update \`docs/map.md\` immediately with the file's path, purpose, and today's date
 - This applies to ALL files: code, docs, config, assets — everything
 
+### Protocol Upgrade Rule
+- After updating the \`brain\` CLI, run \`brain upgrade --check\`
+- If an update is available, review it with \`brain upgrade\` and apply it with \`brain upgrade --apply\`
+- Treat content between the \`project-brain-protocol:start\` and \`project-brain-protocol:end\` markers as managed; keep project-specific instructions outside those markers
+
 ### AGENTS.md Maintenance
 Treat \`AGENTS.md\` as the durable source of project-wide instructions:
 - Update it when stable facts become known or change: project purpose, tech stack, package manager, build/test/run commands, coding conventions, or architectural constraints
@@ -472,6 +486,7 @@ Treat \`AGENTS.md\` as the durable source of project-wide instructions:
 - Keep temporary status and recent work in \`docs/context.md\`, not \`AGENTS.md\`
 - Record meaningful \`AGENTS.md\` changes in \`docs/context.md\` and keep its \`docs/map.md\` entry current
 
+<!-- project-brain-protocol:end -->
 ---
 
 ## Project Info
@@ -694,12 +709,19 @@ async function run(cwd, args) {
 
   // Add graphify-out to .gitignore if not already there
   const gitignorePath = path.join(cwd, '.gitignore');
-  const gitignoreEntry = '\n# Project Brain Protocol\ngraphify-out/\n';
+  const gitignoreEntry = '\n# Project Brain Protocol\ngraphify-out/\n.brain/backups/\n';
   if (fs.existsSync(gitignorePath)) {
     const gitignore = fs.readFileSync(gitignorePath, 'utf8');
-    if (!gitignore.includes('graphify-out')) {
-      fs.appendFileSync(gitignorePath, gitignoreEntry, 'utf8');
-      console.log('   ✅ Updated .gitignore (added graphify-out/)');
+    const missingEntries = [];
+    if (!gitignore.includes('graphify-out/')) missingEntries.push('graphify-out/');
+    if (!gitignore.includes('.brain/backups/')) missingEntries.push('.brain/backups/');
+    if (missingEntries.length > 0) {
+      fs.appendFileSync(
+        gitignorePath,
+        `\n# Project Brain Protocol\n${missingEntries.join('\n')}\n`,
+        'utf8'
+      );
+      console.log(`   ✅ Updated .gitignore (added ${missingEntries.join(', ')})`);
     }
   } else {
     fs.writeFileSync(gitignorePath, gitignoreEntry.trim() + '\n', 'utf8');

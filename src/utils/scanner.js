@@ -5,6 +5,7 @@ const crypto = require('crypto');
 const DEFAULT_IGNORE = [
   'node_modules', '.git', 'dist', 'build', '.next', 'coverage',
   '__pycache__', '.venv', 'venv', 'graphify-out', '.DS_Store',
+  '.brain',
   'package-lock.json', 'yarn.lock', 'pnpm-lock.yaml'
 ];
 

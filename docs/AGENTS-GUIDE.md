@@ -4,6 +4,13 @@ This guide details how to integrate the Brain Protocol with various AI coding ag
 
 The core Brain Protocol is designed to be agent-agnostic, but different tools look for their custom instructions in different files. You can configure your project for any of the supported agents using the `brain add-agent` CLI command.
 
+## Keeping integrations current
+
+After updating the `brain` CLI, run `brain upgrade` to preview project-level protocol
+changes and `brain upgrade --apply` to apply a recognized migration. The upgrade
+refreshes agent-specific files only when they retain the Project Brain Protocol
+auto-generated marker. Custom or unmarked agent instruction files are preserved.
+
 ## 1. Google Antigravity (Default)
 Google Antigravity natively looks for `AGENTS.md` or loads local skills if configured.
 - **Config File**: `AGENTS.md` (and/or `skill/SKILL.md`)

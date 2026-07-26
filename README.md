@@ -9,7 +9,7 @@
 Keep the right context available when you move between Codex, Claude Code, Cursor,
 Copilot, Windsurf, Aider, Antigravity, and other coding agents.
 
-[![Release](https://img.shields.io/badge/release-v1.0.1-7c3aed?style=flat-square)](https://github.com/shaiadams10/Project-Brain-Protocol/releases/tag/v1.0.1)
+[![Release](https://img.shields.io/badge/release-v1.1.0-7c3aed?style=flat-square)](https://github.com/shaiadams10/Project-Brain-Protocol/releases/tag/v1.1.0)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D18-22c55e?style=flat-square&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![Runtime dependencies](https://img.shields.io/badge/runtime_dependencies-0-06b6d4?style=flat-square)](./package.json)
 [![License: MIT](https://img.shields.io/badge/license-MIT-64748b?style=flat-square)](./LICENSE)
@@ -32,7 +32,7 @@ below into Codex, Claude Code, Cursor, Copilot, Windsurf, Antigravity, or anothe
 terminal-capable coding agent:
 
 ```text
-Install Project Brain Protocol v1.0.1 in this repository.
+Install Project Brain Protocol v1.1.0 in this repository.
 
 Please do the following:
 
@@ -40,10 +40,12 @@ Please do the following:
    overwrite, or commit unrelated changes.
 2. Confirm that Node.js 18 or newer and npm are available.
 3. Install the pinned public release:
-   npm install --global project-brain-protocol@1.0.1
+   npm install --global project-brain-protocol@1.1.0
 4. From the repository root, check whether AGENTS.md, docs/context.md, and
    docs/map.md already exist. If they exist, preserve them and do not reinitialize
-   the protocol.
+   the protocol. Run `brain upgrade` to preview the managed protocol update. If the
+   preview is safe, run `brain upgrade --apply`; if the existing AGENTS.md layout is
+   not recognized, stop and report it instead of overwriting anything.
 5. If the protocol is not initialized, inspect the repository contents before
    running init. Ignore version-control metadata such as .git when deciding whether
    the folder contains project files.
@@ -73,7 +75,7 @@ Please do the following:
    `brain check` result. Do not commit or push unless I explicitly ask.
 ```
 
-The prompt pins the setup to the public `v1.0.1` release, protects existing work, and
+The prompt pins the setup to the public `v1.1.0` release, protects existing work, and
 asks the agent to show exactly what it changed.
 
 ## Why this exists
@@ -102,17 +104,17 @@ daemon, or large context dump.
 
 ### Install the public npm release
 
-Install the CLI globally, pinned to v1.0.1:
+Install the CLI globally, pinned to v1.1.0:
 
 ```bash
-npm install --global project-brain-protocol@1.0.1
+npm install --global project-brain-protocol@1.1.0
 brain --version
 ```
 
 Or run it once without a permanent global install:
 
 ```bash
-npx project-brain-protocol@1.0.1 init
+npx project-brain-protocol@1.1.0 init
 ```
 
 ### Initialize a project
@@ -182,6 +184,27 @@ it when the project purpose, stack, package manager, commands, conventions, or
 architectural constraints become known or change. Temporary status and recent work
 belong in `docs/context.md`.
 
+### Upgrading an existing project
+
+Update the CLI, then preview the project-level protocol migration:
+
+```bash
+npm install --global project-brain-protocol@latest
+brain upgrade
+```
+
+The preview does not change files. Apply a recognized migration explicitly:
+
+```bash
+brain upgrade --apply
+```
+
+The command backs up `AGENTS.md` under `.brain/backups/`, replaces only the versioned
+Brain Protocol block, preserves all content outside that block, refreshes recognized
+auto-generated agent configs, records the upgrade in `docs/context.md`, refreshes map
+dates, and runs `brain check`. Custom/unmarked agent configs are left untouched. Use
+`brain upgrade --check` in CI to exit with code `1` when a project update is available.
+
 ### Anti-staleness checks
 
 `brain check` validates the protocol files against the current project. It reports:
@@ -202,6 +225,9 @@ which makes the command suitable for scripts and CI.
 | --- | --- |
 | `brain init` | Interactively initialize the protocol in the current project |
 | `brain init --yes` | Initialize non-interactively with detected/default values |
+| `brain upgrade` | Preview the bundled project-protocol update without changing files |
+| `brain upgrade --check` | Exit `1` when the project protocol needs an update |
+| `brain upgrade --apply` | Back up and safely update the managed protocol block |
 | `brain check` | Validate brain health and return exit code `0` or `1` |
 | `brain sync` | Print the exact map entries that should be added or removed |
 | `brain status` | Show brain files, sizes, agent configs, and recent changes |
@@ -242,6 +268,7 @@ Graphify is not a runtime dependency of this package. The CLI checks for it and 
 installation guidance only when you request the integration.
 
 Generated output is kept in `graphify-out/`, which should normally remain untracked.
+Local upgrade recovery copies are kept in `.brain/backups/` and are also ignored.
 
 ## Skill and npm package
 
@@ -280,7 +307,7 @@ Useful local/global package-management commands:
 
 ```bash
 npm list --global project-brain-protocol
-npm install --global project-brain-protocol@1.0.1
+npm install --global project-brain-protocol@1.1.0
 npm uninstall --global project-brain-protocol
 ```
 
@@ -290,7 +317,7 @@ npm uninstall --global project-brain-protocol
 Project-Brain-Protocol/
 ├── bin/                  # Executable `brain` CLI entry point
 ├── src/
-│   ├── commands/         # init, check, sync, status, add-agent, graphify
+│   ├── commands/         # init, upgrade, check, sync, status, add-agent, graphify
 │   └── utils/            # detection, scanning, parsing, and templates
 ├── templates/            # Brain files and agent-specific rule templates
 ├── skill/                # Portable agent skill instructions

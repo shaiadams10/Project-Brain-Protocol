@@ -14,7 +14,7 @@ const IGNORE_DIRS = new Set([
   'node_modules', '.git', 'dist', 'build', '.next', 'coverage',
   '__pycache__', '.venv', 'venv', 'graphify-out', '.DS_Store',
   '.cache', '.output', '.nuxt', '.svelte-kit', '.turbo',
-  '.vercel', '.netlify', '.amplify',
+  '.vercel', '.netlify', '.amplify', '.brain',
 ]);
 
 const IGNORE_FILES = new Set([

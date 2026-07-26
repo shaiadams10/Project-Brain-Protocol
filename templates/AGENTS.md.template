@@ -4,6 +4,7 @@
 
 ---
 
+<!-- project-brain-protocol:start version={{protocolVersion}} -->
 ## 🧠 BRAIN PROTOCOL — MANDATORY
 
 > **STOP. READ THIS BEFORE DOING ANYTHING.**
@@ -32,6 +33,11 @@ When creating, deleting, or renaming ANY file:
 - Update `docs/map.md` immediately with the file's path, purpose, and today's date
 - This applies to ALL files: code, docs, config, assets — everything
 
+### Protocol Upgrade Rule
+- After updating the `brain` CLI, run `brain upgrade --check`
+- If an update is available, review it with `brain upgrade` and apply it with `brain upgrade --apply`
+- Treat content between the `project-brain-protocol:start` and `project-brain-protocol:end` markers as managed; keep project-specific instructions outside those markers
+
 ### AGENTS.md Maintenance
 Treat `AGENTS.md` as the durable source of project-wide instructions:
 - Update it when stable facts become known or change: project purpose, tech stack, package manager, build/test/run commands, coding conventions, or architectural constraints
@@ -39,6 +45,7 @@ Treat `AGENTS.md` as the durable source of project-wide instructions:
 - Keep temporary status and recent work in `docs/context.md`, not `AGENTS.md`
 - Record meaningful `AGENTS.md` changes in `docs/context.md` and keep its `docs/map.md` entry current
 
+<!-- project-brain-protocol:end -->
 ---
 
 ## Project Info

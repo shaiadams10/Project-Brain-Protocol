@@ -35,6 +35,7 @@ This file instructs agents to respect the Brain Protocol.
 - **Maintenance**: Update it when durable project-wide facts become known or change, including purpose, stack, package manager, commands, conventions, and architectural constraints.
 - **Blank-project follow-up**: Replace generic placeholders as soon as the project direction or implementation establishes real values.
 - **Boundary**: Keep temporary status and recent work in `docs/context.md`; `AGENTS.md` is not a change log.
+- **Managed block**: The Brain Protocol rules are enclosed by versioned `project-brain-protocol:start` and `project-brain-protocol:end` comments. Project-specific instructions belong outside those markers.
 
 ## context.md Spec
 Tracks the rolling state of the project.
@@ -61,6 +62,9 @@ Serves as the project's file manifest and architectural index.
 The Brain Protocol provides a CLI to automate and verify context:
 
 - `brain init`: Initializes the brain files in a new project.
+- `brain upgrade`: Previews an available update to the managed Brain Protocol block.
+- `brain upgrade --check`: Returns exit code `1` when the project protocol is outdated.
+- `brain upgrade --apply`: Backs up `AGENTS.md`, applies a recognized migration, records it, and validates the project.
 - `brain check`: Validates brain files against project state (detects stale files).
 - `brain sync`: Re-syncs the map file with the filesystem.
 - `brain status`: Displays a high-level summary of the protocol's health.
@@ -74,6 +78,22 @@ The Brain Protocol provides a CLI to automate and verify context:
 - **Map Maintenance**: Any file creation/deletion/rename requires an immediate update to `docs/map.md`.
 - **AGENTS.md Maintenance**: When durable project-wide facts become known or change, update `AGENTS.md`, record the meaningful change in `docs/context.md`, and keep its map entry current.
 - **Generic-description reminder**: `brain check` warns when `AGENTS.md` still contains the unattended `<project name> project` fallback. The reminder is non-failing because unattended initialization is an explicitly supported workflow.
+- **Protocol-version reminder**: `brain check` warns when the installed managed block is legacy or differs from the CLI package version and points to `brain upgrade`.
+
+## Upgrade Safety
+`brain upgrade` owns only the marked Brain Protocol block in `AGENTS.md`. Its default mode is a read-only preview.
+
+When `--apply` is used:
+
+1. The existing `AGENTS.md` is copied to `.brain/backups/`.
+2. Only the recognized legacy or versioned Brain Protocol block is replaced.
+3. Content outside the managed block is preserved byte-for-byte.
+4. Recognized auto-generated agent configs are backed up and refreshed; unmarked/custom agent configs are preserved.
+5. An upgrade checkpoint is added to `docs/context.md`, with the 10-entry rolling window maintained.
+6. Dates for affected files in `docs/map.md` are refreshed.
+7. `brain check` runs and its result becomes the command result.
+
+If safe block boundaries cannot be identified, the command exits without modifying files.
 
 ## Rolling Window Algorithm
 1. New entries are added at the top of the `Recent Changes` list.
@@ -92,4 +112,4 @@ The protocol is designed to be agent-agnostic. While `AGENTS.md` is standard for
 
 ## Git Integration
 - **Track**: `docs/context.md`, `docs/map.md`, and `AGENTS.md` (and agent-specific instruction files) should be committed to version control.
-- **Ignore**: Add `graphify-out/` to `.gitignore` as it contains generated dependency reports that can be recreated dynamically.
+- **Ignore**: Add `graphify-out/` and `.brain/backups/` to `.gitignore`; they contain regenerable graph output and local upgrade recovery copies.

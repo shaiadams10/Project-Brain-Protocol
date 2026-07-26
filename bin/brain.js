@@ -11,6 +11,7 @@
  *   brain check         - Check brain health and detect stale files
  *   brain sync          - Show diff report of what needs updating
  *   brain status        - Quick dashboard of brain state
+ *   brain upgrade       - Safely upgrade project protocol instructions
  *   brain add-agent     - Add agent-specific config files
  *   brain graphify      - Integrate Graphify knowledge graph
  *   brain help          - Show help
@@ -45,6 +46,10 @@ const COMMANDS = {
     description: 'Quick dashboard of brain state',
     module: '../src/commands/status',
   },
+  upgrade: {
+    description: 'Preview or apply project protocol upgrades',
+    module: '../src/commands/upgrade',
+  },
   'add-agent': {
     description: 'Add agent-specific config (e.g., brain add-agent cursor)',
     module: '../src/commands/add-agent',
@@ -73,6 +78,8 @@ Commands:`);
   console.log(`
 Examples:
   brain init              Initialize brain in current project
+  brain upgrade           Preview a protocol upgrade
+  brain upgrade --apply   Apply a protocol upgrade safely
   brain check             Verify brain files are in sync
   brain add-agent cursor  Add Cursor IDE config
   brain status            Show brain dashboard

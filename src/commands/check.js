@@ -16,7 +16,7 @@ const IGNORE_DIRS = new Set([
   'node_modules', '.git', 'dist', 'build', '.next', 'coverage',
   '__pycache__', '.venv', 'venv', 'graphify-out', '.DS_Store',
   '.cache', '.output', '.nuxt', '.svelte-kit', '.turbo',
-  '.vercel', '.netlify', '.amplify',
+  '.vercel', '.netlify', '.amplify', '.brain',
 ]);
 
 const IGNORE_FILES = new Set([
@@ -138,6 +138,25 @@ function hasGenericProjectDescription(content) {
     `${heading[1].trim()} project`.toLowerCase();
 }
 
+function getProtocolVersionStatus(content) {
+  let availableVersion = '';
+  try {
+    availableVersion = JSON.parse(
+      fs.readFileSync(path.resolve(__dirname, '..', '..', 'package.json'), 'utf8')
+    ).version;
+  } catch (_) { /* leave unknown */ }
+
+  const marker = content.match(
+    /<!-- project-brain-protocol:start version=([^\s>]+) -->/
+  );
+  return {
+    installedVersion: marker ? marker[1] : '',
+    availableVersion,
+    needsUpgrade: Boolean(availableVersion) &&
+      (!marker || marker[1] !== availableVersion),
+  };
+}
+
 /**
  * Count cross-file imports in source files (simple regex, first 100 lines only)
  */
@@ -249,8 +268,14 @@ async function run(cwd, args) {
 
   // Check AGENTS.md
   const agentsExists = fs.existsSync(agentsPath);
+  const agentsContent = agentsExists
+    ? fs.readFileSync(agentsPath, 'utf8')
+    : '';
   const agentsHasGenericDescription = agentsExists &&
-    hasGenericProjectDescription(fs.readFileSync(agentsPath, 'utf8'));
+    hasGenericProjectDescription(agentsContent);
+  const protocolVersion = agentsExists
+    ? getProtocolVersionStatus(agentsContent)
+    : null;
 
   // Compare: find files not in map, and map entries that no longer exist
   const newFiles = [];        // In filesystem, not in map
@@ -289,6 +314,10 @@ async function run(cwd, args) {
     console.log('  ✅ AGENTS.md — present');
     if (agentsHasGenericDescription) {
       console.log('  ⚠️  AGENTS.md — project description is still generic; update it when the project purpose is known');
+    }
+    if (protocolVersion.needsUpgrade) {
+      const installed = protocolVersion.installedVersion || 'legacy/unversioned';
+      console.log(`  ⚠️  AGENTS.md — protocol ${installed}; v${protocolVersion.availableVersion} available via \`brain upgrade\``);
     }
   } else {
     console.log('  ❌ AGENTS.md — missing!');
