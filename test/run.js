@@ -11,6 +11,9 @@ const cliPath = path.join(packageRoot, 'bin', 'brain.js');
 const sampleProject = fs.mkdtempSync(
   path.join(os.tmpdir(), 'project-brain-protocol-test-')
 );
+const contentProject = fs.mkdtempSync(
+  path.join(os.tmpdir(), 'project-brain-protocol-content-test-')
+);
 
 function runBrain(args, cwd = packageRoot) {
   return spawnSync(process.execPath, [cliPath, ...args], {
@@ -30,7 +33,7 @@ function expectSuccess(result, command) {
 try {
   const version = runBrain(['version']);
   expectSuccess(version, 'brain version');
-  assert.match(version.stdout, /^project-brain-protocol v1\.0\.0/m);
+  assert.match(version.stdout, /^project-brain-protocol v1\.0\.1/m);
 
   const help = runBrain(['help']);
   expectSuccess(help, 'brain help');
@@ -43,6 +46,7 @@ try {
 
   const init = runBrain(['init', '--yes'], sampleProject);
   expectSuccess(init, 'brain init --yes');
+  assert.match(init.stdout, /Empty directory detected/);
 
   for (const relativePath of ['AGENTS.md', 'docs/context.md', 'docs/map.md']) {
     assert.ok(
@@ -51,8 +55,28 @@ try {
     );
   }
 
+  const generatedAgents = fs.readFileSync(
+    path.join(sampleProject, 'AGENTS.md'),
+    'utf8'
+  );
+  assert.match(generatedAgents, /AGENTS\.md Maintenance/);
+  assert.match(generatedAgents, /durable source of project-wide instructions/);
+
+  const skill = fs.readFileSync(
+    path.join(packageRoot, 'skill', 'SKILL.md'),
+    'utf8'
+  );
+  assert.match(skill, /What is this project about\?/);
+  assert.match(skill, /If project files exist, inspect the README/);
+
+  fs.writeFileSync(path.join(contentProject, 'reference.png'), '', 'utf8');
+  const contentInit = runBrain(['init', '--yes'], contentProject);
+  expectSuccess(contentInit, 'brain init --yes with existing content');
+  assert.match(contentInit.stdout, /Detected existing project content/);
+
   const check = runBrain(['check'], sampleProject);
   expectSuccess(check, 'brain check');
+  assert.match(check.stdout, /project description is still generic/);
   assert.match(check.stdout, /BRAIN IS HEALTHY/);
 
   const status = runBrain(['status'], sampleProject);
@@ -62,4 +86,5 @@ try {
   console.log('Project Brain Protocol smoke tests passed.');
 } finally {
   fs.rmSync(sampleProject, { recursive: true, force: true });
+  fs.rmSync(contentProject, { recursive: true, force: true });
 }

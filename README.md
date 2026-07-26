@@ -9,7 +9,7 @@
 Keep the right context available when you move between Codex, Claude Code, Cursor,
 Copilot, Windsurf, Aider, Antigravity, and other coding agents.
 
-[![Release](https://img.shields.io/badge/release-v1.0-7c3aed?style=flat-square)](https://github.com/shaiadams10/Project-Brain-Protocol/releases/tag/v1.0)
+[![Release](https://img.shields.io/badge/release-v1.0.1-7c3aed?style=flat-square)](https://github.com/shaiadams10/Project-Brain-Protocol/releases/tag/v1.0.1)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D18-22c55e?style=flat-square&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![Runtime dependencies](https://img.shields.io/badge/runtime_dependencies-0-06b6d4?style=flat-square)](./package.json)
 [![License: MIT](https://img.shields.io/badge/license-MIT-64748b?style=flat-square)](./LICENSE)
@@ -32,7 +32,7 @@ below into Codex, Claude Code, Cursor, Copilot, Windsurf, Antigravity, or anothe
 terminal-capable coding agent:
 
 ```text
-Install Project Brain Protocol v1.0 in this repository.
+Install Project Brain Protocol v1.0.1 in this repository.
 
 Please do the following:
 
@@ -40,26 +40,40 @@ Please do the following:
    overwrite, or commit unrelated changes.
 2. Confirm that Node.js 18 or newer and npm are available.
 3. Install the pinned public release:
-   npm install --global github:shaiadams10/Project-Brain-Protocol#v1.0
+   npm install --global project-brain-protocol@1.0.1
 4. From the repository root, check whether AGENTS.md, docs/context.md, and
-   docs/map.md already exist.
-5. If the protocol is not initialized, run:
-   brain init --yes
-   If it is already initialized, preserve the existing brain files and do not
-   reinitialize them.
-6. Run `brain add-agent --list`. Configure only the coding agent currently being
+   docs/map.md already exist. If they exist, preserve them and do not reinitialize
+   the protocol.
+5. If the protocol is not initialized, inspect the repository contents before
+   running init. Ignore version-control metadata such as .git when deciding whether
+   the folder contains project files.
+   - If there are no project files, ask me one brief question and wait for my
+     answer: "What is this project about?" Do not run init before I answer and do
+     not infer the purpose from the folder name. After I answer, run
+     `brain init --yes`, then replace its generic project description in AGENTS.md
+     and docs/context.md with my answer.
+   - If project files exist, discover the project name, purpose, tech stack,
+     commands, and conventions from the README, manifests, configuration, and
+     representative source files. Ask only about material details that remain
+     unclear, then run `brain init --yes` and make sure the generated brain files
+     contain the discovered and clarified facts.
+6. Review AGENTS.md without overwriting custom instructions. Make sure it records
+   the project facts established during discovery. Ensure it also tells future
+   agents to update AGENTS.md when durable project-wide facts become known or change,
+   while keeping temporary status and recent work in docs/context.md.
+7. Run `brain add-agent --list`. Configure only the coding agent currently being
    used, and only if it needs an agent-specific file. AGENTS.md already covers
    Codex, Antigravity/Gemini CLI, and Hermes.
-7. Run:
+8. Run:
    brain check
    brain status
-8. Resolve only Brain Protocol documentation issues needed for `brain check` to
+9. Resolve only Brain Protocol documentation issues needed for `brain check` to
    pass. Do not change application source code as part of this setup.
-9. Report the installed version, every file created or changed, and the final
+10. Report the installed version, every file created or changed, and the final
    `brain check` result. Do not commit or push unless I explicitly ask.
 ```
 
-The prompt pins the setup to the public `v1.0` release, protects existing work, and
+The prompt pins the setup to the public `v1.0.1` release, protects existing work, and
 asks the agent to show exactly what it changed.
 
 ## Why this exists
@@ -86,19 +100,19 @@ daemon, or large context dump.
 - Node.js 18 or newer
 - npm (included with Node.js)
 
-### Install the public GitHub release
+### Install the public npm release
 
-Install the CLI globally, pinned to v1.0:
+Install the CLI globally, pinned to v1.0.1:
 
 ```bash
-npm install --global github:shaiadams10/Project-Brain-Protocol#v1.0
+npm install --global project-brain-protocol@1.0.1
 brain --version
 ```
 
 Or run it once without a permanent global install:
 
 ```bash
-npx github:shaiadams10/Project-Brain-Protocol#v1.0 init
+npx project-brain-protocol@1.0.1 init
 ```
 
 ### Initialize a project
@@ -109,7 +123,9 @@ brain init
 ```
 
 `brain init` scans the project, asks a short set of setup questions, and creates the
-three brain files. For CI, automation, or default answers, use:
+three brain files. In a blank folder it explicitly asks what the project will be about
+and requires a description. For CI, automation, or an explicitly unattended setup,
+use:
 
 ```bash
 brain init --yes
@@ -161,11 +177,17 @@ The protocol is deliberately simple:
 3. **Post-flight:** the agent runs `brain check`.
 4. **Checkpoint:** the agent updates the map and rolling context when needed.
 
+`AGENTS.md` also evolves, but only for durable project-wide information. Agents update
+it when the project purpose, stack, package manager, commands, conventions, or
+architectural constraints become known or change. Temporary status and recent work
+belong in `docs/context.md`.
+
 ### Anti-staleness checks
 
 `brain check` validates the protocol files against the current project. It reports:
 
 - missing brain files;
+- a generic `AGENTS.md` project description that should be replaced once the purpose is known;
 - project files that are absent from `docs/map.md`;
 - map entries whose files no longer exist;
 - context freshness and rolling-window health;
@@ -243,11 +265,10 @@ cp skill/SKILL.md ~/.gemini/config/skills/project-brain-protocol/SKILL.md
 For other skill-capable agents, use `skill/SKILL.md` as the portable instruction
 source and copy it to that agent’s documented local skill directory.
 
-### npm registry status
+### npm registry
 
-The package metadata is ready for npm, and `npm pack` includes the CLI, templates,
-portable skill, protocol guides, README, and license. The package is **not currently
-published on the public npm registry**, so use the GitHub installation commands above.
+The package is published on the public npm registry. `npm pack` includes the CLI,
+templates, portable skill, protocol guides, README, and license.
 
 Maintainers can inspect the publishable contents without publishing:
 
@@ -259,7 +280,7 @@ Useful local/global package-management commands:
 
 ```bash
 npm list --global project-brain-protocol
-npm install --global github:shaiadams10/Project-Brain-Protocol#v1.0
+npm install --global project-brain-protocol@1.0.1
 npm uninstall --global project-brain-protocol
 ```
 

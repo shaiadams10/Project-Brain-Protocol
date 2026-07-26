@@ -127,6 +127,18 @@ function parseContextInfo(content) {
 }
 
 /**
+ * Detect the generic description created by unattended initialization.
+ */
+function hasGenericProjectDescription(content) {
+  const heading = content.match(/^#\s+(.+?)\s*$/m);
+  const description = content.match(/^>\s+(.+?)\s*$/m);
+
+  if (!heading || !description) return false;
+  return description[1].trim().toLowerCase() ===
+    `${heading[1].trim()} project`.toLowerCase();
+}
+
+/**
  * Count cross-file imports in source files (simple regex, first 100 lines only)
  */
 function countImports(rootDir, files) {
@@ -237,6 +249,8 @@ async function run(cwd, args) {
 
   // Check AGENTS.md
   const agentsExists = fs.existsSync(agentsPath);
+  const agentsHasGenericDescription = agentsExists &&
+    hasGenericProjectDescription(fs.readFileSync(agentsPath, 'utf8'));
 
   // Compare: find files not in map, and map entries that no longer exist
   const newFiles = [];        // In filesystem, not in map
@@ -273,6 +287,9 @@ async function run(cwd, args) {
   // AGENTS.md status
   if (agentsExists) {
     console.log('  ✅ AGENTS.md — present');
+    if (agentsHasGenericDescription) {
+      console.log('  ⚠️  AGENTS.md — project description is still generic; update it when the project purpose is known');
+    }
   } else {
     console.log('  ❌ AGENTS.md — missing!');
     hasIssues = true;

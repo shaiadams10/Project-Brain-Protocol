@@ -67,6 +67,19 @@ function askText(question, defaultValue = '') {
 }
 
 /**
+ * Ask for required text input, repeating until the user gives a useful answer
+ * @param {string} question - The question text
+ * @returns {Promise<string>}
+ */
+async function askRequiredText(question) {
+  while (true) {
+    const answer = await askText(question, '');
+    if (answer) return answer;
+    console.log('   Please enter a brief description so the project context is not left generic.');
+  }
+}
+
+/**
  * Auto-detect tech stack from existing files
  */
 function detectTechStackFromFiles(rootDir, files) {
@@ -191,6 +204,21 @@ function isKnownDotFile(name) {
     '.dockerignore', '.editorconfig',
   ];
   return known.includes(name);
+}
+
+/**
+ * Determine whether the folder already contains any project content.
+ * Version-control and operating-system metadata do not make a folder a project.
+ */
+function hasProjectContent(rootDir) {
+  const metadataEntries = new Set(['.git', '.DS_Store', 'Thumbs.db', 'desktop.ini']);
+
+  try {
+    return fs.readdirSync(rootDir, { withFileTypes: true })
+      .some(entry => !metadataEntries.has(entry.name));
+  } catch (_) {
+    return false;
+  }
 }
 
 /**
@@ -437,6 +465,13 @@ When creating, deleting, or renaming ANY file:
 - Update \`docs/map.md\` immediately with the file's path, purpose, and today's date
 - This applies to ALL files: code, docs, config, assets — everything
 
+### AGENTS.md Maintenance
+Treat \`AGENTS.md\` as the durable source of project-wide instructions:
+- Update it when stable facts become known or change: project purpose, tech stack, package manager, build/test/run commands, coding conventions, or architectural constraints
+- For a project initialized while blank, replace generic placeholders as soon as the project direction or implementation makes the real values clear
+- Keep temporary status and recent work in \`docs/context.md\`, not \`AGENTS.md\`
+- Record meaningful \`AGENTS.md\` changes in \`docs/context.md\` and keep its \`docs/map.md\` entry current
+
 ---
 
 ## Project Info
@@ -563,10 +598,10 @@ async function run(cwd, args) {
 
   // Scan existing files
   const existingFiles = scanFiles(cwd, cwd, []);
-  const isExistingProject = existingFiles.length > 0;
+  const isExistingProject = hasProjectContent(cwd);
 
   if (isExistingProject) {
-    console.log(`📂 Detected existing project with ${existingFiles.length} files.`);
+    console.log(`📂 Detected existing project content (${existingFiles.length} scannable files).`);
   } else {
     console.log('📂 Empty directory detected — starting fresh.');
   }
@@ -594,9 +629,14 @@ async function run(cwd, args) {
     console.log(`\n📝 Project name: ${projectName}`);
   }
 
-  // Ask description
+  // Ask what the project is about. A blank project has no evidence to infer this
+  // from, so require a real answer instead of silently accepting a generic value.
   if (!nonInteractive) {
-    projectDescription = await askText('📝 One-line description', '');
+    if (isExistingProject) {
+      projectDescription = await askText('📝 Briefly, what is this project about?', '');
+    } else {
+      projectDescription = await askRequiredText('📝 This folder has no project files. Briefly, what is this project about?');
+    }
   }
   if (!projectDescription) {
     projectDescription = `${projectName} project`;

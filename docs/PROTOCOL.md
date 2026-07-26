@@ -15,6 +15,15 @@ The Brain Protocol relies on the following core files, typically housed in `docs
 2. `docs/context.md`: Project state, next steps, and a rolling window of recent changes.
 3. `docs/map.md`: A manifest mapping all files in the project to their purposes.
 
+## Initialization Discovery
+Initialization begins by inspecting the target folder, excluding version-control metadata such as `.git`:
+
+- **No project files**: Ask the user one brief question — “What is this project about?” — and wait for the answer before creating the brain files. Do not infer the purpose from the folder name or silently use a generic description.
+- **Project files exist**: Discover the project name, purpose, stack, commands, and conventions from the README, manifests, configuration, and representative source files. Ask only about material details that remain unclear.
+- **Protocol already exists**: Preserve the existing brain files and do not reinitialize them.
+
+Unattended initialization may use default values when the user intentionally requests a non-interactive workflow. If it creates a generic description, replace that description in `AGENTS.md` and `docs/context.md` with the discovered or user-provided purpose before considering setup complete.
+
 ## AGENTS.md Spec
 This file instructs agents to respect the Brain Protocol.
 - **Format**: Markdown
@@ -23,6 +32,9 @@ This file instructs agents to respect the Brain Protocol.
   - Core files instructions
   - Rules (read before change, update after change)
 - **Placement**: Project root or `.github/` folder depending on the system.
+- **Maintenance**: Update it when durable project-wide facts become known or change, including purpose, stack, package manager, commands, conventions, and architectural constraints.
+- **Blank-project follow-up**: Replace generic placeholders as soon as the project direction or implementation establishes real values.
+- **Boundary**: Keep temporary status and recent work in `docs/context.md`; `AGENTS.md` is not a change log.
 
 ## context.md Spec
 Tracks the rolling state of the project.
@@ -60,6 +72,8 @@ The Brain Protocol provides a CLI to automate and verify context:
 - **Post-flight**: AI must run `brain check` after changes. If it fails, update brain files.
 - **Checkpoint Protocol**: Add an entry to `docs/context.md` upon feature/fix completion.
 - **Map Maintenance**: Any file creation/deletion/rename requires an immediate update to `docs/map.md`.
+- **AGENTS.md Maintenance**: When durable project-wide facts become known or change, update `AGENTS.md`, record the meaningful change in `docs/context.md`, and keep its map entry current.
+- **Generic-description reminder**: `brain check` warns when `AGENTS.md` still contains the unattended `<project name> project` fallback. The reminder is non-failing because unattended initialization is an explicitly supported workflow.
 
 ## Rolling Window Algorithm
 1. New entries are added at the top of the `Recent Changes` list.

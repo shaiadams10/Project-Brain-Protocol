@@ -1,39 +1,55 @@
 ---
 name: project-brain-protocol
-description: Lightweight second-brain protocol for maintaining project context across AI coding agents and sessions. Automatically keeps codebase documentation fresh and prevents files from going stale.
+description: Install, initialize, and maintain a lightweight second-brain protocol across AI coding agents and sessions, including blank-folder purpose discovery and ongoing project-context maintenance.
 ---
 
 # Project Brain Protocol Skill
 
 ## 1. Activation
-This skill activates automatically when a project contains `docs/context.md` and `docs/map.md` files (indicating it uses the Brain Protocol).
+Use this skill when installing or initializing Project Brain Protocol, or when a project contains `docs/context.md` and `docs/map.md` (indicating that it already uses the protocol).
 
-## 2. Session Start Protocol
+## 2. Initialization Discovery
+- First check whether `AGENTS.md`, `docs/context.md`, and `docs/map.md` already exist. Preserve existing brain files; do not reinitialize them.
+- Inspect the target folder before initialization. Ignore version-control metadata such as `.git` when deciding whether it contains project files.
+- If the folder has no project files, ask the user one brief, direct question and wait for the answer: **“What is this project about?”**
+- Do not infer a blank project's purpose from its folder name and do not use a generic non-interactive description unless the user explicitly requested unattended/default initialization.
+- If project files exist, inspect the README, manifests, configuration, and representative source files to discover the project name, purpose, tech stack, commands, and conventions.
+- For an existing project, use what the files establish and ask concise clarification questions only for material information that remains unclear. Do not ask the user to repeat facts already evident in the project.
+- Initialize only after this discovery step, using the user's answer for a blank project or the discovered and clarified facts for an existing project. If non-interactive initialization creates a generic description, replace it in `AGENTS.md` and `docs/context.md` with those facts before considering setup complete.
+
+## 3. Session Start Protocol
 - Read `docs/context.md` to understand current project state, recent changes, and next steps.
 - Read `docs/map.md` to understand the codebase structure and what each file does.
 - This gives you full project context in ~500-1500 tokens.
 
-## 3. During Work Protocol
+## 4. During Work Protocol
 - After making ANY code or documentation change, run `brain check` in the terminal.
 - If `brain check` reports issues (exit code 1), update the brain files before proceeding:
   - `docs/map.md`: Add/remove/update entries for changed files.
   - `docs/context.md`: Add a new Recent Changes entry.
 - Do NOT consider your task complete until `brain check` passes.
 
-## 4. Checkpoint Protocol
+## 5. Checkpoint Protocol
 - After completing a feature, bug fix, or refactor, add a rolling window entry to `docs/context.md`.
 - Entry format: date, summary, what changed, why, files affected.
 - If Recent Changes exceeds 10 entries, compress the oldest into History Summary.
 
-## 5. Map Maintenance
+## 6. Map Maintenance
 - When creating, deleting, or renaming ANY file (code, docs, config, assets), update `docs/map.md` immediately.
 - Each entry needs: file path, one-line purpose description, today's date.
 
-## 6. Graphify Integration (optional)
+## 7. AGENTS.md Maintenance
+- Treat `AGENTS.md` as durable project-wide instructions, not as a change log.
+- Update it when stable facts become known or change, including the project purpose, tech stack, package manager, build/test/run commands, coding conventions, and architectural constraints.
+- In a project initialized while blank, replace generic placeholders and fill the relevant sections as soon as the project direction or implementation establishes the real values.
+- Keep temporary status, current focus, next steps, and recent work in `docs/context.md`.
+- Record meaningful `AGENTS.md` updates in `docs/context.md` and keep the `AGENTS.md` map entry current.
+
+## 8. Graphify Integration (optional)
 - If `brain check` suggests Graphify, inform the user.
 - If `graphify-out/` directory exists, reference `graphify-out/GRAPH_REPORT.md` for architectural context.
 
-## 7. Rules
+## 9. Rules
 - NEVER skip the pre-flight read of `docs/context.md` and `docs/map.md`.
 - NEVER leave brain files stale after making changes.
 - Keep `docs/context.md` entries concise (2-4 bullet points per entry).
