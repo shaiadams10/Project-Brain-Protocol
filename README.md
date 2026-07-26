@@ -14,6 +14,7 @@ Copilot, Windsurf, Aider, Antigravity, and other coding agents.
 [![Runtime dependencies](https://img.shields.io/badge/runtime_dependencies-0-06b6d4?style=flat-square)](./package.json)
 [![License: MIT](https://img.shields.io/badge/license-MIT-64748b?style=flat-square)](./LICENSE)
 
+[Agent install](#install-with-your-coding-agent) ·
 [Quick start](#quick-start) ·
 [How it works](#how-it-works) ·
 [CLI reference](#cli-reference) ·
@@ -23,6 +24,43 @@ Copilot, Windsurf, Aider, Antigravity, and other coding agents.
 </div>
 
 ---
+
+## Install with your coding agent
+
+Open the project you want to equip with Project Brain Protocol, then paste the prompt
+below into Codex, Claude Code, Cursor, Copilot, Windsurf, Antigravity, or another
+terminal-capable coding agent:
+
+```text
+Install Project Brain Protocol v1.0 in this repository.
+
+Please do the following:
+
+1. Check the current Git status. Preserve all existing work and do not discard,
+   overwrite, or commit unrelated changes.
+2. Confirm that Node.js 18 or newer and npm are available.
+3. Install the pinned public release:
+   npm install --global github:shaiadams10/Project-Brain-Protocol#v1.0
+4. From the repository root, check whether AGENTS.md, docs/context.md, and
+   docs/map.md already exist.
+5. If the protocol is not initialized, run:
+   brain init --yes
+   If it is already initialized, preserve the existing brain files and do not
+   reinitialize them.
+6. Run `brain add-agent --list`. Configure only the coding agent currently being
+   used, and only if it needs an agent-specific file. AGENTS.md already covers
+   Codex, Antigravity/Gemini CLI, and Hermes.
+7. Run:
+   brain check
+   brain status
+8. Resolve only Brain Protocol documentation issues needed for `brain check` to
+   pass. Do not change application source code as part of this setup.
+9. Report the installed version, every file created or changed, and the final
+   `brain check` result. Do not commit or push unless I explicitly ask.
+```
+
+The prompt pins the setup to the public `v1.0` release, protects existing work, and
+asks the agent to show exactly what it changed.
 
 ## Why this exists
 
