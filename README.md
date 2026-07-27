@@ -10,6 +10,7 @@ Keep the right context available when you move between Codex, Claude Code, Curso
 Copilot, Windsurf, Aider, Antigravity, and other coding agents.
 
 [![Release](https://img.shields.io/badge/release-v1.1.0-7c3aed?style=flat-square)](https://github.com/shaiadams10/Project-Brain-Protocol/releases/tag/v1.1.0)
+[![npm package](https://img.shields.io/npm/v/project-brain-protocol?style=flat-square&logo=npm&logoColor=white&label=npm&color=cb3837)](https://www.npmjs.com/package/project-brain-protocol)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D18-22c55e?style=flat-square&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![Runtime dependencies](https://img.shields.io/badge/runtime_dependencies-0-06b6d4?style=flat-square)](./package.json)
 [![License: MIT](https://img.shields.io/badge/license-MIT-64748b?style=flat-square)](./LICENSE)
